@@ -1,0 +1,129 @@
+﻿@model DeviceInputModel
+@{
+    ViewData["Title"] = "Create Device";
+}
+
+<div class="row">
+    <div class="col-12">
+        <form asp-action="Create" asp-controller="Devices" method="post" enctype="multipart/form-data">
+            <h3>Create New Device</h3>
+
+            <!-- Device Name -->
+            <div class="form-group row mb-1">
+                <label asp-for="DeviceName" class="col-form-label col-form-label-sm col-2"></label>
+                <div class="col-4">
+                    <input asp-for="DeviceName" class="form-control form-control-sm" />
+                    <span asp-validation-for="DeviceName" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <!-- Price -->
+            <div class="form-group row mb-1">
+                <label asp-for="Price" class="col-form-label col-form-label-sm col-2"></label>
+                <div class="col-4">
+                    <input asp-for="Price" class="form-control form-control-sm" />
+                    <span asp-validation-for="Price" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <!-- Device Type -->
+            <div class="form-group row mb-1">
+                <label asp-for="DeviceType" class="col-form-label col-form-label-sm col-2"></label>
+                <div class="col-4">
+                    <select asp-for="DeviceType" class="form-select form-select-sm" asp-items="@Html.GetEnumSelectList<DeviceType>()">
+                        <option value="">Select one</option>
+                    </select>
+                    <span asp-validation-for="DeviceType" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <!-- Release Date -->
+            <div class="form-group row mb-1">
+                <label asp-for="RealeseDate" class="col-form-label col-form-label-sm col-2"></label>
+                <div class="col-4">
+                    <input type="date" asp-for="RealeseDate" class="form-control form-control-sm" />
+                    <span asp-validation-for="RealeseDate" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <!-- Picture -->
+            <div class="form-group row mb-1">
+                <label asp-for="Picture" class="col-form-label col-form-label-sm col-2"></label>
+                <div class="col-4">
+                    <input type="file" asp-for="Picture" class="form-control form-control-sm" />
+                    <span asp-validation-for="Picture" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <!-- In Stock -->
+            <div class="form-group row mb-1">
+                <label asp-for="InStock" class="col-form-label col-form-label-sm col-2"></label>
+                <div class="col-4">
+                    <input type="checkbox" asp-for="InStock" />
+                </div>
+            </div>
+
+            <!-- Specs Section -->
+            <div class="form-group row mb-1">
+                <div class="col-6">
+                    <div class="d-flex align-items-center mb-2">
+                        <h4>Device Specs</h4>
+                        <span style="flex:1 1 auto;"></span>
+                        <button type="submit" name="operation" value="add" class="btn btn-secondary btn-sm" formnovalidate>Add</button>
+                    </div>
+
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Spec Name</th>
+                                <th>Value</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.Specs.Count; i++)
+                            {
+                                <tr>
+                                    <td>
+                                        <select asp-for="@Model.Specs[i].SpecName" class="form-select form-select-sm"
+                                                asp-items="@(new SelectList(ViewBag.Specs, "SpecName", "SpecName"))">
+                                            <option value="">--Select Spec--</option>
+                                        </select>
+                                        <span asp-validation-for="@Model.Specs[i].SpecName" class="text-danger small"></span>
+                                    </td>
+                                    <td>
+                                        <input asp-for="@Model.Specs[i].Value" class="form-control form-control-sm" />
+                                        <span asp-validation-for="@Model.Specs[i].Value" class="text-danger small"></span>
+                                    </td>
+                                    <td style="width:70px; text-align:right">
+                                        <button name="operation" type="submit" class="btn btn-danger btn-sm"
+                                                value="remove_@i" formnovalidate>
+                                            Del
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Save Button -->
+            <div class="form-group row mb-1">
+                <div class="col-6 text-end">
+                    <button type="submit" class="btn btn-primary" name="operation" value="insert">Save</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-12">
+        <a asp-action="Index" class="btn-link">Back to list</a>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/libs/jquery/jquery.min.js"></script>
+    <script src="~/libs/validate/jquery.validate.min.js"></script>
+    <script src="~/libs/validate/jquery.validate.unobtrusive.min.js"></script>
+}

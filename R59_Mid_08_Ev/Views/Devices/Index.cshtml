@@ -1,0 +1,133 @@
+﻿@model IEnumerable<Device>
+@{
+    ViewData["Title"] = "Index";
+}
+
+<div class="row">
+    <div class="col-12">
+        <h3 class="display-1" style="font-size: 2.50rem">Workers</h3>
+        <div class="d-flex justify-content-end mb-1">
+            <a class="btn btn-primary btn-sm" asp-action="Create" asp-controller="Devices"><i class="fa fa-plus"></i> Create</a>
+        </div>
+        <table class="table table-bordered table-success">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Release Date</th>
+                    <th>Price</th>
+
+                    <th>In Stock</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var w in Model)
+                {
+                    <tr>
+                        <td>
+                            <img src="~/Pictures/@w.Picture" class="rounded-circle" style="width:50px" />
+                        </td>
+                        <td>@w.DeviceName</td>
+                        <td>@w.DeviceType</td>
+
+
+                        <td>@(w.RealeseDate?.ToString("yyyy-MM-dd"))</td>
+                        <td>@w.Price.ToString("0.00")</td>
+                        <td>@(w.InStock ? "Yes" : "No")</td>
+                        <td>
+                            <a title="Edit this item" class="btn btn-primary btn-sm" asp-action="Edit" asp-controller="Devices" asp-route-id="@w.DeviceId"><i class="fa fa-pencil"></i></a>
+                            <button title="Delete this item" type="button" class="btn btn-danger btn-sm del" data-pk="@w.DeviceId"><i class="fa fa-trash"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td colspan="7">
+                            <h4>WorkLogs</h4>
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Spec</th>
+                                        <th>Value</th>
+
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var wl in w.Specs)
+                                    {
+                                        <tr>
+                                            <td>@wl.SpecName</td>
+                                            <td>@wl.Value</td>
+
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div class="d-flex justify-content-end">
+            <ul class="pagination pagination-sm">
+                @if (ViewBag.CurrentPage > 1)
+                {
+                    <li class="page-item">
+                        <a class="page-link" asp-action="Index" asp-controller="Workers" asp-route-pg="@(ViewBag.CurrentPage - 1)"><i class="fa fa-angle-left"></i></a>
+                    </li>
+                }
+                @for(var i=1; i<= ViewBag.TotalPages; i++)
+                {
+                    if(ViewBag.CurrentPage == i)
+                    {
+                        <li class="page-item active">
+                            <a class="page-link" asp-action="Index" asp-controller="Workers" asp-route-pg="@i">@i</a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="page-item">
+                            <a class="page-link" asp-action="Index" asp-controller="Workers" asp-route-pg="@i">@i</a>
+                        </li>
+                    }
+                }
+                @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+                {
+                    <li class="page-item">
+                        <a class="page-link" asp-action="Index" asp-controller="Workers" asp-route-pg="@(ViewBag.CurrentPage + 1)"><i class="fa fa-angle-right" aria-hidden="true"></i></a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+@section styles {
+    <link href="~/libs/font/css/font-awesome.min.css" rel="stylesheet" />
+}
+@section scripts {
+    <script src="~/libs/jquery/jquery.min.js"></script>
+    <script>
+        $(() => {
+            $('.del').click(function () { 
+                let did = $(this).data('pk');
+                let trD = $(this).closest('tr');
+                let trS = trD.next();
+                if(confirm("are you sure to delete?\nDevice with its all specs will be deleted.")){
+                    $.ajax({
+                        type:'post',
+                        url: '/Devices/Delete/'+did,
+                        dataType: 'json',
+                        success: r => {
+                            if (r.success && r.success == true) {
+                                trD.remove();
+                                trS.remove();
+                            }
+                        }
+                    })
+                }
+            });
+        });
+    </script>
+}
+
